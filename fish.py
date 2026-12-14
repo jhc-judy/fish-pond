@@ -22,6 +22,10 @@ class Fish:
 
         self.base_speed = speed
 
+        self.skittishness = random.uniform(0.7, 1.3)
+        self.recovery_rate = random.uniform(2.0, 4.0)
+        self.dart_frequency = random.uniform(0.7, 1.3)
+
         self.activity = random.uniform(
             0.88,
             1.12
@@ -98,8 +102,8 @@ class Fish:
         self.dart_timer = 0.0
 
         self.next_dart_timer = random.uniform(
-            0.35,
-            1.25
+            1.5,
+            4.0
         )
 
         self.dart_heading = direction
@@ -265,8 +269,8 @@ class Fish:
 
             speed_multiplier = (
                 random.uniform(
-                    6.6,
-                    9.0
+                    3.0,
+                    5.0
                 )
             )
 
@@ -299,8 +303,8 @@ class Fish:
 
         self.startle_timer = (
             random.uniform(
-                0.075,
-                0.14
+                0.25,
+                0.45
             )
         )
 
@@ -349,7 +353,7 @@ class Fish:
             0.0,
             min(
                 1.0,
-                strength
+                strength * self.skittishness
             )
         )
 
@@ -613,7 +617,7 @@ class Fish:
 
             self.turn_toward(
                 self.startle_heading,
-                self.dart_turn_rate * dt
+                15.0 * dt
             )
 
             target_speed = (
@@ -644,8 +648,8 @@ class Fish:
 
                 self.next_dart_timer = (
                     random.uniform(
-                        0.5,
-                        1.4
+                        1.5,
+                        4.0
                     )
                 )
 
@@ -692,8 +696,8 @@ class Fish:
 
                 self.next_dart_timer = (
                     random.uniform(
-                        0.3,
-                        1.15
+                        1.5,
+                        4.0
                     )
                 )
 
@@ -703,7 +707,7 @@ class Fish:
         # Natural dart timer
         # --------------------------------------------------
 
-        self.next_dart_timer -= dt
+        self.next_dart_timer -= dt * self.dart_frequency
 
         #
         # Nervous fish dart a little more often.
@@ -1067,7 +1071,7 @@ class Fish:
             - self.current_speed
         ) * min(
             1.0,
-            dt * 8.0
+            dt * self.recovery_rate
         )
 
         self.move(

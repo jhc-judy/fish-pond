@@ -154,13 +154,17 @@ def main():
             y = random.uniform(4, VIRTUAL_HEIGHT - 5)
 
             intensity = sound_event["intensity"]
-            strength = min(1.0, intensity * 2.5)
+            strength = max(0.25, min(1.0, intensity / 0.15))
  
-            pond.trigger_disturbance(
+            pond.trigger_sound(
                 position=pygame.Vector2(x, y),
                 strength=strength
             )
-            print("Sound detected:", direction)
+            print(
+                f"Direction: {direction:.2f}, "
+                f"Intensity: {intensity:.3f}, "
+                f"Strength: {strength:.2f}"
+            )
 
         #
         # Mouse hover still represents

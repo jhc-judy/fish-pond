@@ -82,6 +82,37 @@ class Pond:
     # Disturbance
     # --------------------------------------------------
 
+    def trigger_sound(self, position, strength=1.0):
+        position = pygame.Vector2(position)
+        strength = max(0.0, min(1.0, strength))
+
+        for fish in self.fish:
+            away = fish.position - position
+
+            if away.length_squared() == 0:
+                away = pygame.Vector2(1, 0).rotate(
+                    random.uniform(0, 360)
+                )
+
+            individual_strength = min(
+                1.0,
+                strength * random.uniform(0.8, 1.2)
+            )
+
+            fish.react_to_disturbance(
+                direction=away,
+                strength=individual_strength
+            )
+
+        self.ripples.append(
+            Ripple(
+                position=position,
+                strength=strength
+            )
+        )
+
+        self.ripples[-1].visual_only = True
+
     def trigger_disturbance(
         self,
         position,
@@ -174,6 +205,9 @@ class Pond:
             ripple.update(
                 dt
             )
+
+            if getattr(ripple, "visual_only", False):
+                continue
 
             for fish in self.fish:
                 if ripple.check_fish_collision(
