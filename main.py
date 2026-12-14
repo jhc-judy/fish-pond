@@ -1,7 +1,8 @@
 import pygame
+import random
 
 from pond import Pond
-
+from sound_detector import SoundDetector
 
 VIRTUAL_WIDTH = 64
 VIRTUAL_HEIGHT = 32
@@ -69,6 +70,9 @@ def main():
         height=VIRTUAL_HEIGHT
     )
 
+
+    detector = SoundDetector()
+    detector.start()
     running = True
 
     while running:
@@ -142,6 +146,22 @@ def main():
                         strength=1.0
                     )
 
+        sound_event = detector.get_event()
+	
+        if sound_event is not None:
+            direction = sound_event["direction"]
+            x = (direction + 1) / 2 * (VIRTUAL_WIDTH -1)
+            y = random.uniform(4, VIRTUAL_HEIGHT - 5)
+
+            intensity = sound_event["intensity"]
+            strength = min(1.0, intensity * 2.5)
+ 
+            pond.trigger_disturbance(
+                position=pygame.Vector2(x, y),
+                strength=strength
+            )
+            print("Sound detected:", direction)
+
         #
         # Mouse hover still represents
         # nearby presence.
@@ -183,6 +203,7 @@ def main():
 
         pygame.display.flip()
 
+    detector.stop()
     pygame.quit()
 
 
