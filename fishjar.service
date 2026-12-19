@@ -1,0 +1,15 @@
+[Unit]
+Description=Memory of the Fish Jar
+After=local-fs.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/juju/Documents/fish-pond
+ExecStartPre=/bin/sleep 10
+ExecStart=/home/juju/fishjar-env/bin/python -u main_led.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

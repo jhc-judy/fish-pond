@@ -480,31 +480,6 @@ class Fish:
                 dt * 3.0
             )
 
-        #
-        # Body animation
-        #
-
-        movement_ratio = max(
-            0.35,
-            self.current_speed
-            / self.base_speed
-        )
-
-        animation_multiplier = 1.0
-
-        if self.darting:
-            animation_multiplier = 1.8
-
-        if self.startled:
-            animation_multiplier = 2.1
-
-        self.swim_phase += (
-            dt
-            * self.swim_frequency
-            * movement_ratio
-            * animation_multiplier
-        )
-
         # --------------------------------------------------
         # Mouse visitor
         # --------------------------------------------------
@@ -1091,6 +1066,12 @@ class Fish:
         pond_height
     ):
 
+        distance = self.current_speed * dt
+        
+        self.swim_phase = (
+            self.swim_phase + distance * math.tau / 6.0
+        ) % math.tau
+
         self.position += (
             self.get_forward()
             * self.current_speed
@@ -1186,13 +1167,9 @@ class Fish:
     # Animated body
     # --------------------------------------------------
 
-    def get_body_points(
-        self
-    ):
+    def get_body_points(self):
 
-        forward = (
-            self.get_forward()
-        )
+        forward = self.get_forward()
 
         perpendicular = pygame.Vector2(
             -forward.y,
@@ -1203,73 +1180,18 @@ class Fish:
 
         points = []
 
-        for i in range(
-            point_count
-        ):
+        for i in range(point_count):
 
-            t = (
-                i
-                / (
-                    point_count - 1
-                )
-            )
+            t = i / (point_count - 1)
 
-            distance_back = (
-                t
-                * self.length
-            )
+            distance_back = t * self.length
 
-            curve_strength = max(
-                0.0,
-                (
-                    t - 0.18
-                ) / 0.82
-            )
+            amplitude = 1.2 * t ** 2
 
-            curve_strength = (
-                curve_strength
-                ** 1.55
-            )
+            lateral = amplitude * math.sin(self.swim_phase - t * 3.0)
 
-            bend = (
-                math.sin(
-                    self.swim_phase
-                )
-            )
-
-            trailing_bend = (
-                math.sin(
-                    self.swim_phase
-                    - 0.5
-                )
-            )
-
-            lateral = (
-                bend
-                * curve_strength
-                * 0.55
-            )
-
-            lateral += (
-                trailing_bend
-                * (
-                    curve_strength
-                    ** 2.2
-                )
-                * 0.15
-            )
-
-            point = (
-                self.position
-                - forward
-                * distance_back
-                + perpendicular
-                * lateral
-            )
-
-            points.append(
-                point
-            )
+            point = (self.position - forward * distance_back + perpendicular * lateral)
+            points.append(point)
 
         return points
 
